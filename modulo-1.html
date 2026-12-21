@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Resumen de Azure Cloud Shell para preparar AZ-104.">
+  <title>Módulo 1 · Azure Cloud Shell | AZ-104</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-in">
+      <div class="tag"><a href="index.html">AZ-104</a> · Módulo 1</div>
+      <h1>Azure Cloud Shell</h1>
+      <p class="lead">Administra recursos de Azure desde el navegador, sin instalar localmente la CLI ni los módulos de PowerShell.</p>
+      <div class="chips">
+        <span class="chip">Bash o PowerShell</span>
+        <span class="chip">Acceso web</span>
+        <span class="chip">Archivos persistentes</span>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>Qué es y para qué sirve</h2>
+      <p>Azure Cloud Shell es un terminal en el navegador, autenticado con la cuenta de Azure. Microsoft mantiene las herramientas actualizadas; permite administrar recursos y guardar scripts y archivos en CloudDrive, en una infraestructura con cifrado doble en reposo.</p>
+      <div class="callout"><b>Idea clave:</b> un navegador y una cuenta autorizada bastan para administrar Azure desde casi cualquier dispositivo.</div>
+    </section>
+
+    <section>
+      <h2>Acceso y funcionamiento</h2>
+      <div class="grid">
+        <article class="card">
+          <span class="num">ACCESO</span>
+          <h3>Portal o vínculo directo</h3>
+          <p>Abre Cloud Shell desde el icono del portal o visita <a href="https://shell.azure.com">shell.azure.com</a>. También puedes ejecutar los ejemplos de Microsoft Learn con «Pruébelo».</p>
+        </article>
+        <article class="card">
+          <span class="num">ENTORNO</span>
+          <h3>Bash o PowerShell</h3>
+          <p>Se inicia una sesión en un host temporal con herramientas de Azure preinstaladas. Elige el entorno que necesites; una sesión inactiva termina tras 20 minutos.</p>
+        </article>
+      </div>
+      <figure class="screenshot">
+        <img src="assets/01-cloud-shell-inicio.png" alt="Azure Cloud Shell conectado en PowerShell, con el terminal listo para ejecutar comandos">
+        <figcaption>Cloud Shell abre un terminal autenticado con la cuenta de Azure.</figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="assets/02-acceso-portal-y-learn.png" alt="Icono para abrir Cloud Shell en Azure Portal y botones Pruébelo en los ejemplos de CLI y PowerShell de Microsoft Learn">
+        <figcaption>Formas habituales de abrir el terminal: Azure Portal y los ejemplos interactivos de Microsoft Learn.</figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="assets/03-powershell-bash-y-sesion.png" alt="Selector entre PowerShell y Bash, ejemplo de consulta de máquinas virtuales y aviso de persistencia del almacenamiento">
+        <figcaption>El selector cambia entre PowerShell y Bash. El host es temporal; los archivos de CloudDrive permanecen al terminar la sesión.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Scripts y CloudDrive</h2>
+      <p>CloudDrive conserva archivos entre sesiones y dispositivos. Puedes cargar o descargar archivos, editar scripts desde el editor integrado y ejecutarlos en Bash o PowerShell.</p>
+      <pre><code>code temp.txt</code></pre>
+      <div class="callout"><b>Ejemplo ASIR:</b> guarda en CloudDrive un script de PowerShell que compruebe el estado de las máquinas virtuales del laboratorio; podrás abrirlo y editarlo desde otro equipo.</div>
+      <figure class="screenshot">
+        <img src="assets/04-clouddrive-scripts.png" alt="Opciones de carga y descarga de Cloud Shell y ejemplo de ejecución de un script guardado en CloudDrive">
+        <figcaption>Los scripts guardados en CloudDrive se pueden reutilizar entre sesiones. También se puede montar un recurso compartido de Azure Files.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Cuándo usarlo y cuándo no</h2>
+      <div class="grid">
+        <article class="card">
+          <span class="num">SÍ</span>
+          <h3>Úsalo para…</h3>
+          <ul>
+            <li>Administrar Azure desde un navegador sin instalar herramientas.</li>
+            <li>Elegir Bash o PowerShell.</li>
+            <li>Conservar y editar scripts en CloudDrive.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="num">NO</span>
+          <h3>Elige otro entorno si…</h3>
+          <ul>
+            <li>El proceso supera los 20 minutos sin actividad: la sesión puede cerrarse y perder su estado.</li>
+            <li>Necesitas permisos <code>sudo</code>, instalar herramientas no admitidas o ejecutar varias sesiones a la vez.</li>
+            <li>Necesitas almacenamiento asignado en varias regiones.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="callout"><b>Truco de examen:</b> Cloud Shell es práctico y persistente para archivos, pero la sesión de terminal es temporal y tiene límites.</div>
+    </section>
+
+    <section>
+      <h2>Comprobación de conocimientos</h2>
+      <figure class="screenshot">
+        <img src="assets/05-preguntas-cloud-shell.png" alt="Captura de tres preguntas de Cloud Shell con las respuestas correctas marcadas">
+        <figcaption>Preguntas de repaso de la unidad. Las tres respuestas marcadas son correctas.</figcaption>
+      </figure>
+      <div class="grid">
+        <article class="card">
+          <span class="num">PREGUNTA 1</span>
+          <h3>¿Cómo acceder desde Windows 11?</h3>
+          <p><b>Correcta:</b> iniciar sesión en Azure desde un navegador como Microsoft Edge.</p>
+          <p>Cloud Shell se ejecuta en el navegador y autentica la sesión con la suscripción. No necesitas conectar por SSH ni abrir Escritorio remoto a Azure.</p>
+        </article>
+        <article class="card">
+          <span class="num">PREGUNTA 2</span>
+          <h3>¿Dónde guardar un script reutilizable?</h3>
+          <p><b>Correcta:</b> cargarlo en CloudDrive.</p>
+          <p>CloudDrive conserva los archivos para sesiones posteriores. Un Blob no aparece automáticamente como almacenamiento de Cloud Shell; el editor, por sí solo, no sustituye al almacenamiento persistente.</p>
+        </article>
+        <article class="card">
+          <span class="num">PREGUNTA 3</span>
+          <h3>¿Cómo hacer cambios pequeños en un script?</h3>
+          <p><b>Correcta:</b> editarlo con el editor de Cloud Shell y guardarlo en CloudDrive.</p>
+          <p>Así modificas el archivo persistente directamente y los cambios quedan disponibles al volver a abrir Cloud Shell, sin descargarlo y cargarlo de nuevo.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Repaso rápido</h2>
+      <details>
+        <summary>¿Qué lenguajes de terminal ofrece Cloud Shell?</summary>
+        <p>Bash y Azure PowerShell.</p>
+      </details>
+      <details>
+        <summary>¿Qué permanece al cerrar una sesión?</summary>
+        <p>Los archivos guardados en CloudDrive; el estado del terminal temporal no se conserva.</p>
+      </details>
+      <details>
+        <summary>¿Cuándo no es adecuado Cloud Shell?</summary>
+        <p>Para tareas largas sin actividad, acceso sudo, herramientas no admitidas, varias sesiones simultáneas o almacenamiento en varias regiones.</p>
+      </details>
+      <div class="callout">
+        <b>Lista de comprobación</b>
+        <ul>
+          <li>Distingo el terminal temporal del almacenamiento persistente.</li>
+          <li>Sé abrir Cloud Shell desde el portal o shell.azure.com.</li>
+          <li>Reconozco cuándo necesito una VM o un entorno propio.</li>
+        </ul>
+      </div>
+    </section>
+    <footer><a href="index.html">Volver al índice</a> · Manual de estudio AZ-104</footer>
+  </main>
+</body>
+</html>
