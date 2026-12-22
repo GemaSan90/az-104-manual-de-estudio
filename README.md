@@ -4,5 +4,6 @@ Guía de estudio en español con resúmenes, ejemplos relacionados con ASIR, cap
 
 - [Abrir el manual](index.html)
 - [Módulo 1: Azure Cloud Shell](modulo-1.html)
+- [Módulo 2: Implementación de infraestructura con plantillas ARM de JSON](modulo-2.html)
 
-El módulo usa `style.css` como hoja de estilos común y almacena sus capturas en `assets/`.
+Los módulos usan `style.css` como hoja de estilos común y almacenan sus capturas en `assets/`.

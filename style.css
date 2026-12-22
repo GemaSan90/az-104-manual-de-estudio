@@ -95,5 +95,12 @@ details { max-width: 72ch; padding: 14px 18px; border: 1px solid var(--line); bo
 details + details { margin-top: 8px; }
 summary { color: var(--azure); font-weight: 600; cursor: pointer; }
 details p { margin: 10px 0 0; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 16px; }
+.tabs button { border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; background: transparent; color: var(--muted); font: inherit; padding: 9px 14px; cursor: pointer; }
+.tabs button[aria-selected="true"] { border-color: var(--line); border-top: 3px solid var(--azure); background: var(--surface); color: var(--fg); }
+.tab-panel { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; padding: 14px; background: var(--surface); }
+.tab-panel pre { max-width: none; margin: 0; }
+.tab-panel[hidden] { display: none; }
+.filename-table { margin-top: 16px; }
 .hero a { color: inherit; }
 a { color: var(--azure); }

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Resumen de plantillas de Azure Resource Manager (ARM) en JSON para AZ-104.">
+  <title>Módulo 2 · Plantillas ARM de JSON | AZ-104</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-in">
+      <div class="tag"><a href="index.html">AZ-104</a> · Módulo 2</div>
+      <h1>Implementación de infraestructura de Azure mediante plantillas ARM de JSON</h1>
+      <p class="lead">Define recursos como código, impleméntalos de forma coherente y comprueba el resultado en Azure.</p>
+      <div class="chips">
+        <span class="chip">Infraestructura como código</span>
+        <span class="chip">JSON declarativo</span>
+        <span class="chip">CLI y PowerShell</span>
+        <span class="chip">Parámetros y salidas</span>
+        <span class="chip">AZ-104</span>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>Qué es una plantilla de ARM</h2>
+      <p>Una plantilla de Azure Resource Manager (ARM) es un archivo JSON declarativo que describe la infraestructura y su configuración. Indica <em>qué</em> recursos se desean, no una secuencia de comandos que explique <em>cómo</em> crearlos. Resource Manager valida y organiza la implementación, creando recursos en el orden necesario y en paralelo cuando es posible.</p>
+      <p>Las plantillas permiten tratar la infraestructura como código (IaC): almacenarla en control de versiones, repetir implementaciones de forma consistente y automatizarlas. Son idempotentes: al volver a implementar la misma definición, Azure converge al estado declarado en lugar de crear copias de los recursos.</p>
+      <div class="callout"><b>Ventajas principales:</b> configuraciones coherentes, escalabilidad, rapidez, trazabilidad y validación antes de aplicar cambios. Las plantillas también se pueden dividir o anidar, proteger con un token SAS y ejecutar desde CI/CD, por ejemplo Azure Pipelines o GitHub Actions.</div>
+      <figure class="screenshot">
+        <img src="assets/06-arm-manager-vs-imperative.png" alt="Diagrama que compara una plantilla de Resource Manager con llamadas PUT imperativas">
+        <figcaption>La plantilla declara los recursos y Resource Manager coordina las llamadas a los proveedores. El enfoque imperativo requiere llamadas explícitas para cada operación.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Estructura de una plantilla</h2>
+      <p>Las secciones obligatorias son <code>$schema</code>, que identifica el esquema JSON, <code>contentVersion</code>, que versiona la plantilla, y <code>resources</code>, donde se definen los recursos. Se pueden añadir <code>apiProfile</code>, <code>parameters</code>, <code>variables</code>, <code>functions</code> y <code>outputs</code> cuando se necesiten.</p>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th>Elemento</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td>$schema</td><td>Obligatorio. Ubicación del esquema JSON que valida la estructura; depende del ámbito de implementación y del editor.</td></tr>
+            <tr><td>contentVersion</td><td>Obligatorio. Versión definida por quien mantiene la plantilla.</td></tr>
+            <tr><td>apiProfile</td><td>Opcional. Versiones de API predeterminadas para los tipos de recursos.</td></tr>
+            <tr><td>parameters</td><td>Opcional. Valores suministrados en el momento de la implementación.</td></tr>
+            <tr><td>variables</td><td>Opcional. Valores reutilizables para simplificar expresiones.</td></tr>
+            <tr><td>functions</td><td>Opcional. Funciones definidas por el usuario para expresiones repetidas o complejas.</td></tr>
+            <tr><td>resources</td><td>Obligatorio. Recursos que se van a crear o actualizar.</td></tr>
+            <tr><td>outputs</td><td>Opcional. Valores devueltos al finalizar la implementación.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Recursos: tipo, API y propiedades</h2>
+      <p>Un tipo de recurso combina el proveedor y el tipo, por ejemplo <code>Microsoft.Storage/storageAccounts</code>. Antes de añadirlo, consulta la referencia de plantillas de Azure: muestra el formato JSON, las propiedades obligatorias y opcionales y las versiones de API disponibles.</p>
+      <figure class="screenshot">
+        <img src="assets/11-storage-template-reference.png" alt="Referencia de plantillas de Azure para Microsoft.Storage/storageAccounts y selector de versión de API">
+        <figcaption>La referencia permite elegir el tipo de recurso y revisar su formato por versión de API.</figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="assets/12-storage-account-properties.png" alt="Propiedades de una cuenta de almacenamiento, indicando tipo, obligatoriedad y descripción">
+        <figcaption>Ejemplo de propiedades: nombre, tipo, versión de API, SKU, clase, ubicación y propiedades de almacenamiento.</figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="assets/13-storage-account-json-template.png" alt="Plantilla JSON de ejemplo que declara una cuenta de Azure Storage">
+        <figcaption>Ejemplo declarativo de una cuenta StorageV2: tipo, versión de API, nombre, región, SKU y compatibilidad HTTPS.</figcaption>
+      </figure>
+      <div class="callout"><b>Consejo:</b> comprueba los valores admitidos en la referencia para la versión de API elegida. Los nombres de las cuentas de almacenamiento, por ejemplo, deben tener entre 3 y 24 caracteres y usar solo letras minúsculas y números.</div>
+    </section>
+
+    <section>
+      <h2>Implementar una plantilla local</h2>
+      <p>Las plantillas pueden implementarse desde un archivo local, mediante una plantilla vinculada o desde una canalización CI/CD. Para la implementación local necesitas Azure CLI o Azure PowerShell, iniciar sesión y seleccionar o crear el grupo de recursos.</p>
+      <div class="tabs" role="tablist" aria-label="Inicio de sesión en Azure">
+        <button type="button" role="tab" id="login-cli-tab" aria-selected="true" aria-controls="login-cli-panel" data-tab="cli">CLI de Azure</button>
+        <button type="button" role="tab" id="login-ps-tab" aria-selected="false" aria-controls="login-ps-panel" data-tab="ps">PowerShell</button>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="login-cli-panel" aria-labelledby="login-cli-tab" data-panel="cli">
+        <pre><code>az login
+az group create \
+  --name myResourceGroup \
+  --location "westus"</code></pre>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="login-ps-panel" aria-labelledby="login-ps-tab" data-panel="ps" hidden>
+        <pre><code>Connect-AzAccount
+New-AzResourceGroup `
+  -Name myResourceGroup `
+  -Location "westus"</code></pre>
+      </div>
+      <figure class="screenshot">
+        <img src="assets/07-cli-login-and-group.png" alt="Ejemplos de az login y creación de grupo de recursos con Azure CLI">
+        <figcaption>Comandos de Azure CLI para autenticarse y crear el grupo de recursos.</figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="assets/08-powershell-login-and-group.png" alt="Ejemplos de Connect-AzAccount y creación de grupo de recursos con PowerShell">
+        <figcaption>Comandos equivalentes de Azure PowerShell.</figcaption>
+      </figure>
+      <p>Para consultar regiones disponibles usa <code>az account list-locations</code> o <code>Get-AzLocation</code>. En CLI puedes establecer una región predeterminada con <code>az configure --defaults location=&lt;region&gt;</code>.</p>
+    </section>
+
+    <section>
+      <h2>Implementar en el ámbito del grupo de recursos</h2>
+      <p>Usa <code>az deployment group create</code>; el comando antiguo <code>az group deployment create</code> está en desuso. Indica el nombre de la implementación, el grupo de recursos y la ruta al archivo JSON. PowerShell usa <code>New-AzResourceGroupDeployment</code>.</p>
+      <div class="tabs" role="tablist" aria-label="Implementación de una plantilla">
+        <button type="button" role="tab" id="deploy-cli-tab" aria-selected="true" aria-controls="deploy-cli-panel" data-tab="cli">CLI de Azure</button>
+        <button type="button" role="tab" id="deploy-ps-tab" aria-selected="false" aria-controls="deploy-ps-panel" data-tab="ps">PowerShell</button>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="deploy-cli-panel" aria-labelledby="deploy-cli-tab" data-panel="cli">
+        <pre><code>templateFile="./azuredeploy.json"
+az deployment group create \
+  --name storage-deploy \
+  --resource-group myResourceGroup \
+  --template-file "$templateFile"</code></pre>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="deploy-ps-panel" aria-labelledby="deploy-ps-tab" data-panel="ps" hidden>
+        <pre><code>$templateFile = "./azuredeploy.json"
+New-AzResourceGroupDeployment `
+  -Name storage-deploy `
+  -ResourceGroupName myResourceGroup `
+  -TemplateFile $templateFile</code></pre>
+      </div>
+      <figure class="screenshot">
+        <img src="assets/09-cli-deploy-template.png" alt="Comando de Azure CLI para implementar un archivo ARM en un grupo de recursos">
+        <figcaption>Implementación local mediante Azure CLI.</figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="assets/10-powershell-deploy-template.png" alt="Comando de Azure PowerShell para implementar un archivo ARM en un grupo de recursos">
+        <figcaption>La misma implementación con Azure PowerShell.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Ejercicios: recursos, parámetros y salidas</h2>
+      <p>El ejercicio práctico parte de una plantilla vacía, la implementa, añade una cuenta de almacenamiento, vuelve a implementarla y comprueba el historial. Después parametriza propiedades para reutilizar la plantilla y limita sus valores válidos.</p>
+      <p>Si se proporciona un valor no permitido, Resource Manager rechaza la implementación durante la validación. En el ejemplo, <code>Basic</code> no está entre los valores admitidos para <code>storageSKU</code>; el error evita que se aplique una configuración inválida.</p>
+      <figure class="screenshot">
+        <img src="assets/15-invalid-sku-error.png" alt="Error de validación porque Basic no está entre los valores permitidos para el parámetro storageSKU">
+        <figcaption>La validación falla correctamente: el SKU indicado no pertenece a la lista permitida por el parámetro.</figcaption>
+      </figure>
+      <p>Las salidas exponen valores útiles al terminar. En el ejemplo se devuelve el endpoint de la cuenta de almacenamiento; la consulta de implementación muestra tanto el estado <code>Succeeded</code> como las salidas, confirmando que el despliegue terminó correctamente y que el valor se generó.</p>
+      <figure class="screenshot">
+        <img src="assets/16-deployment-output-success.png" alt="Consulta de una implementación con estado Succeeded y los endpoints devueltos en outputs">
+        <figcaption>Estado correcto y salida con los endpoints del almacenamiento.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Comprobación de conocimientos</h2>
+      <figure class="screenshot">
+        <img src="assets/17-knowledge-check-arm-templates.png" alt="Tres preguntas sobre plantillas ARM con las respuestas correctas marcadas">
+        <figcaption>Repaso de conceptos clave de la unidad.</figcaption>
+      </figure>
+      <div class="grid">
+        <article class="card">
+          <span class="num">PREGUNTA 1</span>
+          <h3>¿Qué es una plantilla ARM?</h3>
+          <p><b>Correcta:</b> un archivo JSON que define la infraestructura y la configuración de implementación. No es una secuencia de comandos ni un script guardado en Azure.</p>
+        </article>
+        <article class="card">
+          <span class="num">PREGUNTA 2</span>
+          <h3>¿Cuál no es una sección de la plantilla?</h3>
+          <p><b>Correcta: <code>idempotent</code>.</b> La idempotencia es una propiedad del comportamiento de la plantilla al volver a implementarla; no es una sección JSON. <code>$schema</code> y <code>parameters</code> sí son elementos de la estructura.</p>
+        </article>
+        <article class="card">
+          <span class="num">PREGUNTA 3</span>
+          <h3>¿Qué ocurre al repetir una implementación sin cambios?</h3>
+          <p><b>Correcta:</b> Resource Manager no necesita realizar cambios en los recursos que ya coinciden con el estado definido. No crea copias ni elimina y vuelve a crear los recursos.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Nombres de las imágenes</h2>
+      <p>Guarda las imágenes en la carpeta <code>assets/</code> usando los nombres de destino siguientes. Se conserva la extensión PNG.</p>
+      <div class="tablebox filename-table">
+        <table>
+          <thead><tr><th>Nombre original</th><th>Nombre para subir a <code>assets/</code></th></tr></thead>
+          <tbody>
+            <tr><td><code>plantilla arm cuadro.png</code></td><td><code>06-arm-manager-vs-imperative.png</code></td></tr>
+            <tr><td><code>CLI azure.png</code></td><td><code>07-cli-login-and-group.png</code></td></tr>
+            <tr><td><code>Powershell.png</code></td><td><code>08-powershell-login-and-group.png</code></td></tr>
+            <tr><td><code>azure.png</code></td><td><code>09-cli-deploy-template.png</code></td></tr>
+            <tr><td><code>power.png</code></td><td><code>10-powershell-deploy-template.png</code></td></tr>
+            <tr><td><code>referencia de plantillas.png</code></td><td><code>11-storage-template-reference.png</code></td></tr>
+            <tr><td><code>almacenamiento.png</code></td><td><code>12-storage-account-properties.png</code></td></tr>
+            <tr><td><code>JSON.png</code></td><td><code>13-storage-account-json-template.png</code></td></tr>
+            <tr><td><code>error.png</code></td><td><code>15-invalid-sku-error.png</code></td></tr>
+            <tr><td><code>salida+estado.png</code></td><td><code>16-deployment-output-success.png</code></td></tr>
+            <tr><td><code>preguntas.png</code></td><td><code>17-knowledge-check-arm-templates.png</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Repaso rápido</h2>
+      <details>
+        <summary>¿Qué define una plantilla ARM?</summary>
+        <p>El estado deseado de la infraestructura mediante JSON declarativo.</p>
+      </details>
+      <details>
+        <summary>¿Qué hace que una implementación sea idempotente?</summary>
+        <p>Repetirla con la misma definición no duplica los recursos; Azure los deja en el estado declarado.</p>
+      </details>
+      <details>
+        <summary>¿Cómo se consultan estado y salidas?</summary>
+        <p>En el historial de implementaciones de Azure Portal o con comandos de consulta de CLI/PowerShell.</p>
+      </details>
+      <div class="callout">
+        <b>Lista de comprobación</b>
+        <ul>
+          <li>Distingo IaC declarativa de scripts imperativos.</li>
+          <li>Reconozco las secciones principales y dónde consultar tipos de recurso.</li>
+          <li>Puedo iniciar sesión, crear un grupo y lanzar una implementación local.</li>
+          <li>Entiendo parámetros, valores permitidos, validación y salidas.</li>
+        </ul>
+      </div>
+    </section>
+    <footer><a href="index.html">Volver al índice</a> · Manual de estudio AZ-104</footer>
+  </main>
+  <script>
+    document.querySelectorAll(".tabs").forEach((tabList) => {
+      const buttons = [...tabList.querySelectorAll('[role="tab"]')];
+      const panels = [...tabList.parentElement.querySelectorAll(":scope > .tab-panel")];
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          buttons.forEach((tab) => tab.setAttribute("aria-selected", String(tab === button)));
+          panels.forEach((panel) => {
+            panel.hidden = panel.dataset.panel !== button.dataset.tab;
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>
